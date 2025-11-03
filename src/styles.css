@@ -1,1 +1,46 @@
-/* You can add global styles to this file, and also import other style files */
+/* Make a global variable for the background color */
+    :root {
+        /* forced dark background (not pure black) */
+        --bg-color: oklch(18% 0.003 260); /* dark-mode soft gray (not pure black) */
+
+        /* global accents & palette (moved from app.css) */
+        --bright-blue: oklch(48% 0.20 263.83);
+        --electric-violet: oklch(50% 0.20 296.97);
+        --french-violet: oklch(46% 0.18 305.88);
+        --vivid-pink: oklch(66% 0.22 332.77);
+        --hot-red: oklch(58% 0.18 15.34);
+        --orange-red: oklch(60% 0.20 31.68);
+
+        --gray-900: oklch(96% 0.01 260); /* primary text */
+        --gray-700: oklch(84% 0.008 260); /* secondary text */
+        --gray-400: oklch(62% 0.01 260);  /* muted / icons */
+
+        --red-to-pink-to-purple-vertical-gradient: linear-gradient(
+      180deg,
+      var(--orange-red) 0%,
+      var(--vivid-pink) 50%,
+      var(--electric-violet) 100%
+    );
+
+        --red-to-pink-to-purple-horizontal-gradient: linear-gradient(
+      90deg,
+      var(--orange-red) 0%,
+      var(--vivid-pink) 50%,
+      var(--electric-violet) 100%
+    );
+
+        --pill-accent: var(--bright-blue);
+    }
+
+    body {
+        margin: 0;
+        width: 100vw;
+        height: 100vh;
+        min-height: 100%;
+        background-color: var(--bg-color);
+        color: var(--gray-400); /* resolves to the forced dark-theme text color */
+        box-sizing: inherit;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
