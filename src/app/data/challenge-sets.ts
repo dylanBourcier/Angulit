@@ -88,7 +88,7 @@ export const CHALLENGE_SETS: ChallengeSet[] = [
 				prompt: 'Type the word: Nebula',
 				payload: {
 					expected: 'Nebula',
-					caseInsensitive: false,
+					caseInsensitive: true,
 				} as TextPayload,
 			},
 			{

@@ -8,14 +8,29 @@
   @if (challenge()) { @switch (challenge()!.type) { @case ('image-grid') { @if (imageGrid()) {
   <div
     class="image-grid"
+    role="group"
+    [attr.aria-label]="challenge()?.prompt"
     tabindex="0"
     (keydown.enter)="onEnter($event)"
     (keyup.enter)="onEnter($event)"
   >
     @for (img of imageGrid()!.images; track $index) {
-    <label class="image-tile {{ isSelected($index) ? 'selected' : '' }}">
-      <img [src]="img" alt="tile" width="90" height="90" />
-      <input type="checkbox" hidden [checked]="isSelected($index)" (change)="toggleIndex($index)" />
+    <label
+      class="image-tile {{ isSelected($index) ? 'selected' : '' }}"
+      tabindex="0"
+      role="checkbox"
+      [attr.aria-checked]="isSelected($index)"
+      [attr.aria-label]="'Tile ' + ($index + 1) + ' of ' + imageGrid()!.images.length"
+      (keydown.space)="$event.preventDefault(); toggleIndex($index)"
+    >
+      <img [ngSrc]="img" alt="captcha tile" width="120" height="120" />
+      <input
+        type="checkbox"
+        class="sr-only"
+        tabindex="-1"
+        [checked]="isSelected($index)"
+        (change)="toggleIndex($index)"
+      />
     </label>
     }
   </div>
@@ -31,6 +46,7 @@
       (input)="onMathInput($event)"
       (keydown)="onMathKeyDown($event)"
       placeholder="Enter the result"
+      aria-label="Math answer"
     />
   </div>
   } @case ('text') {
@@ -41,16 +57,26 @@
       [value]="textValue()"
       (input)="onTextInput($event)"
       placeholder="Type the word"
+      aria-label="Text answer"
     />
   </div>
   } } }
 
+  <p class="sr-only" aria-live="polite">
+    {{ isValid() ? 'Current step is valid' : 'Current step is invalid' }}
+  </p>
   <footer style="display: flex; gap: 8px">
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="next()"
+      [disabled]="!isValid()"
+      [attr.aria-disabled]="!isValid()"
+    >
+      {{ state.isLast() ? 'Finish' : 'Next' }}
+    </button>
     <button type="button" class="btn btn-secondary" (click)="back()" [disabled]="state.isFirst()">
       Back
-    </button>
-    <button type="button" class="btn btn-primary" (click)="next()" [disabled]="!isValid()">
-      {{ state.isLast() ? 'Finish' : 'Next' }}
     </button>
   </footer>
 </section>

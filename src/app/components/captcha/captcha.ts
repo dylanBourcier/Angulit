@@ -1,11 +1,12 @@
 import { Component, computed, effect, inject, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { CaptchaState } from '../../core/state/captcha-state';
 import { Challenge, ImageGridPayload, MathPayload, TextPayload } from '../../data/challenge-sets';
 
 @Component({
   selector: 'app-captcha',
-  imports: [RouterLink],
+  imports: [RouterLink, NgOptimizedImage],
   templateUrl: './captcha.html',
   styleUrl: './captcha.css',
 })

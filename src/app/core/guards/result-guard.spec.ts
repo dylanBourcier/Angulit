@@ -1,17 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { CanActivateFn } from '@angular/router';
-
+import { CanActivateFn, Router, provideRouter } from '@angular/router';
 import { resultGuard } from './result-guard';
+import { CaptchaState } from '../state/captcha-state';
 
 describe('resultGuard', () => {
-  const executeGuard: CanActivateFn = (...guardParameters) => 
-      TestBed.runInInjectionContext(() => resultGuard(...guardParameters));
+  const exec: CanActivateFn = (...params) =>
+    TestBed.runInInjectionContext(() => resultGuard(...params));
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideRouter([])],
+    });
   });
 
-  it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
+  it('redirects to / when not completed', () => {
+    const cs = TestBed.inject(CaptchaState);
+    const router = TestBed.inject(Router);
+    cs.reset();
+    const res = exec({} as any, {} as any);
+    expect(res).toEqual(router.createUrlTree(['']));
+  });
+
+  it('allows navigation when completed', () => {
+    const cs = TestBed.inject(CaptchaState);
+    cs.complete();
+    const res = exec({} as any, {} as any);
+    expect(res).toBeTrue();
   });
 });
