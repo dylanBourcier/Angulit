@@ -1,0 +1,22 @@
+<section>
+  <h1>Welcome to Angul‑It</h1>
+  <p>Prove you’re human with a few quick challenges.</p>
+
+  <div style="margin-top: 1rem; display: flex; gap: 0.5rem">
+    <button type="button" class="btn btn-primary" (click)="startNew()">Start new challenge</button>
+    <button
+      type="button"
+      class="btn btn-secondary"
+      (click)="resume()"
+      [disabled]="!hasUnfinished()"
+    >
+      Resume
+    </button>
+  </div>
+
+  @if (hasUnfinished()) {
+  <p style="margin-top: 0.5rem; color: var(--gray-700)">
+    A previous session was found. You can resume where you left off.
+  </p>
+  }
+</section>

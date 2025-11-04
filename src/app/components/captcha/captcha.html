@@ -1,0 +1,56 @@
+<section (keydown.enter)="onEnter($event)">
+  <header>
+    <a routerLink="/" aria-label="Go to home" class="home-link"> ⟵ Home </a>
+    <p>Step {{ step() }}/{{ total() }}</p>
+    <h2>{{ challenge()?.prompt }}</h2>
+  </header>
+
+  @if (challenge()) { @switch (challenge()!.type) { @case ('image-grid') { @if (imageGrid()) {
+  <div
+    class="image-grid"
+    tabindex="0"
+    (keydown.enter)="onEnter($event)"
+    (keyup.enter)="onEnter($event)"
+  >
+    @for (img of imageGrid()!.images; track $index) {
+    <label class="image-tile {{ isSelected($index) ? 'selected' : '' }}">
+      <img [src]="img" alt="tile" width="90" height="90" />
+      <input type="checkbox" hidden [checked]="isSelected($index)" (change)="toggleIndex($index)" />
+    </label>
+    }
+  </div>
+  } } @case ('math') {
+  <div style="margin: 1rem 0">
+    <input
+      #answerInput
+      type="text"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      autocomplete="off"
+      [value]="mathValue()"
+      (input)="onMathInput($event)"
+      (keydown)="onMathKeyDown($event)"
+      placeholder="Enter the result"
+    />
+  </div>
+  } @case ('text') {
+  <div style="margin: 1rem 0">
+    <input
+      #answerInput
+      type="text"
+      [value]="textValue()"
+      (input)="onTextInput($event)"
+      placeholder="Type the word"
+    />
+  </div>
+  } } }
+
+  <footer style="display: flex; gap: 8px">
+    <button type="button" class="btn btn-secondary" (click)="back()" [disabled]="state.isFirst()">
+      Back
+    </button>
+    <button type="button" class="btn btn-primary" (click)="next()" [disabled]="!isValid()">
+      {{ state.isLast() ? 'Finish' : 'Next' }}
+    </button>
+  </footer>
+</section>
