@@ -33,10 +33,12 @@ describe('Captcha', () => {
       .nativeElement as HTMLButtonElement;
     expect(btn.disabled).toBeTrue();
 
-    // Select the expected indexes for set A (1,4,7)
+    // Select the expected indexes for the current session (solution is remapped if images are shuffled)
     const tiles = fixture.debugElement.queryAll(By.css('.image-tile'));
-    // Toggle 3 expected indexes
-    [1,4,7].forEach(i => tiles[i].nativeElement.click());
+    const cs = TestBed.inject(CaptchaState);
+    const imgChallenge = cs.challenges()[0];
+    const sol = (imgChallenge.payload as any).solution as number[];
+    sol.forEach(i => tiles[i].nativeElement.click());
     fixture.detectChanges();
 
     expect(btn.disabled).toBeFalse();

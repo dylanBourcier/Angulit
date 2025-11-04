@@ -22,7 +22,6 @@ export class Home {
     this.state.initWithSet(set.id);
     this.router.navigateByUrl('/captcha');
   }
-
   resume(): void {
     this.router.navigateByUrl('/captcha');
   }

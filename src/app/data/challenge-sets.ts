@@ -6,12 +6,15 @@ export interface ImageGridPayload {
 	images: string[]; // 9 URLs (3x3 grid suggested)
 	targetLabel: string; // e.g., 'bridge'
 	solution: number[]; // indexes of correct tiles
+	shuffle?: boolean; // if true, randomize image order per session and remap solution
 }
 
 export interface MathPayload {
 	expression: string; // e.g., '12 - 5'
 	expected: number; // expected numeric result
 	tolerance?: number; // optional tolerance (defaults to 0)
+	// Optional randomization config; when present, expression/expected can be generated per session
+	random?: RandomMathConfig;
 }
 
 export interface TextPayload {
@@ -37,6 +40,16 @@ export interface ChallengeSet {
 	challenges: Challenge[];
 }
 
+export interface RandomMathConfig {
+	min: number; // inclusive
+	max: number; // inclusive
+	ops: Array<'+' | '-' | '*' | '/'>;
+	integersOnly?: boolean; // if true, avoid fractional results for division; default true
+	nonNegative?: boolean; // if true, ensure subtraction yields >= 0
+	tablesUpTo?: number; // for division (and optionally multiplication), limit factors to an easy table (default 12)
+	multiplyTablesUpTo?: number; // for multiplication, limit factors to an easy table (default same as tablesUpTo or 12)
+}
+
 // Local assets helper: expects files under public/captcha/<category>/<base>-1.jpg..-9.jpg
 function nineLocal(category: string, base: string): string[] {
 	return Array.from({ length: 9 }, (_, i) => `/captcha/${category}/${base}-${i}.jpg`);
@@ -55,16 +68,26 @@ export const CHALLENGE_SETS: ChallengeSet[] = [
 					images: nineLocal('bridges', 'bridge'),
 					targetLabel: 'bridge',
 					solution: [1, 4, 7],
+					shuffle: true,
 				} as ImageGridPayload,
 			},
 			{
 				id: 'A2',
 				type: 'math',
-				prompt: 'Solve: 12 − 5',
+				prompt: 'Solve the problem',
 				payload: {
-					expression: '12-5',
-					expected: 7,
+					expression: '0+0',
+					expected: 0,
 					tolerance: 0,
+					random: {
+						min: 1,
+						max: 20,
+						ops: ['+', '-', '*', '/'],
+						integersOnly: true,
+						nonNegative: true,
+						tablesUpTo: 10,
+						multiplyTablesUpTo: 10,
+					},
 				} as MathPayload,
 			},
 			{
@@ -99,16 +122,26 @@ export const CHALLENGE_SETS: ChallengeSet[] = [
 					images: nineLocal('cars', 'car'),
 					targetLabel: 'car',
 					solution: [0, 5],
+					shuffle: true,
 				} as ImageGridPayload,
 			},
 			{
 				id: 'B3',
 				type: 'math',
-				prompt: 'Solve: 3 × 4',
+				prompt: 'Solve the problem',
 				payload: {
-					expression: '3*4',
-					expected: 12,
+					expression: '0+0',
+					expected: 0,
 					tolerance: 0,
+					random: {
+						min: 1,
+						max: 20,
+						ops: ['+', '-', '*', '/'],
+						integersOnly: true,
+						nonNegative: true,
+						tablesUpTo: 10,
+						multiplyTablesUpTo: 10,
+					},
 				} as MathPayload,
 			},
 		],
@@ -120,11 +153,20 @@ export const CHALLENGE_SETS: ChallengeSet[] = [
 			{
 				id: 'C1',
 				type: 'math',
-				prompt: 'Solve: 10 + 15',
+				prompt: 'Solve the problem',
 				payload: {
-					expression: '10+15',
-					expected: 25,
+					expression: '0+0',
+					expected: 0,
 					tolerance: 0,
+					random: {
+						min: 1,
+						max: 20,
+						ops: ['+', '-', '*', '/'],
+						integersOnly: true,
+						nonNegative: true,
+						tablesUpTo: 10,
+						multiplyTablesUpTo: 10,
+					},
 				} as MathPayload,
 			},
 			{
@@ -135,6 +177,7 @@ export const CHALLENGE_SETS: ChallengeSet[] = [
 					images: nineLocal('bicycles', 'bicycle'),
 					targetLabel: 'bicycle',
 					solution: [2, 3, 6, 8],
+					shuffle: true,
 				} as ImageGridPayload,
 			},
 			{
