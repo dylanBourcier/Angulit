@@ -45,7 +45,8 @@ describe('CaptchaState (signals)', () => {
     const sol = (cs.currentChallenge()!.payload as any).solution as number[];
     cs.setAnswer(0, sol.slice().sort());
     expect(cs.isCurrentStepValid()).toBeTrue();
-    cs.setAnswer(0, sol.concat(8));
+    const wrongIdx = [0,1,2,3,4,5,6,7,8].find(i => !sol.includes(i))!;
+    cs.setAnswer(0, sol.concat(wrongIdx));
     expect(cs.isCurrentStepValid()).toBeFalse();
   });
 
@@ -95,6 +96,8 @@ describe('CaptchaState (signals)', () => {
         answers: cs.answers(),
         completed: cs.completed(),
         startedAt: cs.startedAt(),
+        // include sessionSet to match current schema and preserve randomized/shuffled session
+        sessionSet: (cs as any).sessionSet ? (cs as any).sessionSet() : null,
       }),
     );
 

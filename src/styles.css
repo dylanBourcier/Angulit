@@ -48,7 +48,7 @@
         box-sizing: inherit;
         display: flex;
         justify-content: center;
-        align-items: center;
+        align-items: flex-start;
     }
 
   .btn{

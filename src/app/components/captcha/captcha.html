@@ -5,62 +5,66 @@
     <h2>{{ challenge()?.prompt }}</h2>
   </header>
 
-  @if (challenge()) { @switch (challenge()!.type) { @case ('image-grid') { @if (imageGrid()) {
-  <div
-    class="image-grid"
-    role="group"
-    [attr.aria-label]="challenge()?.prompt"
-    tabindex="0"
-    (keydown.enter)="onEnter($event)"
-    (keyup.enter)="onEnter($event)"
-  >
-    @for (img of imageGrid()!.images; track $index) {
-    <label
-      class="image-tile {{ isSelected($index) ? 'selected' : '' }}"
+  @if (challenge()) { @for (s of [step()]; track s) {
+  <div class="challenge-transition">
+    @switch (challenge()!.type) { @case ('image-grid') { @if (imageGrid()) {
+    <div
+      class="image-grid"
+      role="group"
+      [attr.aria-label]="challenge()?.prompt"
       tabindex="0"
-      role="checkbox"
-      [attr.aria-checked]="isSelected($index)"
-      [attr.aria-label]="'Tile ' + ($index + 1) + ' of ' + imageGrid()!.images.length"
-      (keydown.space)="$event.preventDefault(); toggleIndex($index)"
+      (keydown.enter)="onEnter($event)"
+      (keyup.enter)="onEnter($event)"
     >
-      <img [ngSrc]="img" alt="captcha tile" width="120" height="120" />
+      @for (img of imageGrid()!.images; track $index) {
+      <label
+        class="image-tile {{ isSelected($index) ? 'selected' : '' }}"
+        tabindex="0"
+        role="checkbox"
+        [attr.aria-checked]="isSelected($index)"
+        [attr.aria-label]="'Tile ' + ($index + 1) + ' of ' + imageGrid()!.images.length"
+        (keydown.space)="$event.preventDefault(); toggleIndex($index)"
+      >
+        <img [ngSrc]="img" alt="captcha tile" width="120" height="120" draggable="false" />
+        <input
+          type="checkbox"
+          class="sr-only"
+          tabindex="-1"
+          [checked]="isSelected($index)"
+          (change)="toggleIndex($index)"
+        />
+      </label>
+      }
+    </div>
+    } } @case ('math') {
+    <div style="margin: 1rem 0">
       <input
-        type="checkbox"
-        class="sr-only"
-        tabindex="-1"
-        [checked]="isSelected($index)"
-        (change)="toggleIndex($index)"
+        #answerInput
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        autocomplete="off"
+        [value]="mathValue()"
+        (input)="onMathInput($event)"
+        (keydown)="onMathKeyDown($event)"
+        placeholder="Enter the result"
+        aria-label="Math answer"
       />
-    </label>
-    }
+    </div>
+    } @case ('text') {
+    <div style="margin: 1rem 0">
+      <input
+        #answerInput
+        type="text"
+        [value]="textValue()"
+        (input)="onTextInput($event)"
+        placeholder="Type the word"
+        aria-label="Text answer"
+      />
+    </div>
+    } }
   </div>
-  } } @case ('math') {
-  <div style="margin: 1rem 0">
-    <input
-      #answerInput
-      type="text"
-      inputmode="numeric"
-      pattern="[0-9]*"
-      autocomplete="off"
-      [value]="mathValue()"
-      (input)="onMathInput($event)"
-      (keydown)="onMathKeyDown($event)"
-      placeholder="Enter the result"
-      aria-label="Math answer"
-    />
-  </div>
-  } @case ('text') {
-  <div style="margin: 1rem 0">
-    <input
-      #answerInput
-      type="text"
-      [value]="textValue()"
-      (input)="onTextInput($event)"
-      placeholder="Type the word"
-      aria-label="Text answer"
-    />
-  </div>
-  } } }
+  } }
 
   <p class="sr-only" aria-live="polite">
     {{ isValid() ? 'Current step is valid' : 'Current step is invalid' }}
